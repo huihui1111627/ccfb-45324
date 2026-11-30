@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>渲染农场内存超分管理器</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>渲染农场 · 虚拟机内存超分管理器</h1>
+  <div class="controls">
+    <span id="mode-badge" class="badge"></span>
+    <span>tick <b id="tick">0</b> / <span id="tick-total">0</span></span>
+    <button id="btn-step">步进 200</button>
+    <button id="btn-play">▶ 连续播放</button>
+    <button id="btn-stop">⏸ 暂停</button>
+    <label>步进
+      <select id="step-size">
+        <option>100</option><option selected>200</option><option>500</option><option>1000</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="host" class="active">宿主机总览</button>
+  <button data-tab="vms">虚拟机</button>
+  <button data-tab="shared">共享页</button>
+  <button data-tab="idle">空闲抽样</button>
+  <button data-tab="huge">大页决策</button>
+  <button data-tab="admit">新开虚拟机</button>
+  <button data-tab="logs">决策日志</button>
+</nav>
+
+<main>
+  <!-- 宿主机总览 -->
+  <section id="tab-host" class="tab active">
+    <div class="cards" id="host-cards"></div>
+    <h2>物理帧热力图（颜色＝属主/状态）</h2>
+    <div class="legend">
+      <span><i class="sw free"></i>空闲</span>
+      <span><i class="sw busy"></i>独占</span>
+      <span><i class="sw shared"></i>多机共享</span>
+      <span><i class="sw wb"></i>写回中</span>
+    </div>
+    <div id="frame-grid" class="frame-grid"></div>
+    <h2>宿主机累计统计</h2>
+    <table id="host-stat-table"></table>
+  </section>
+
+  <!-- 虚拟机 -->
+  <section id="tab-vms" class="tab">
+    <table id="vm-table">
+      <thead><tr>
+        <th>VM</th><th>档位</th><th>vCPU</th>
+        <th>账面(页)</th><th>实际驻留</th><th>共享</th><th>主机换出</th>
+        <th>气球</th><th>客户机自换</th><th>大页(拆/总)</th><th>操作</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="vm-detail" class="detail hidden">
+      <h2 id="vm-detail-title"></h2>
+      <p class="hint">颜色：绿=驻留 蓝=共享 橙=主机换出 紫=气球 红=客户机自换 灰=未分配</p>
+      <div id="pte-grid" class="pte-grid"></div>
+    </div>
+  </section>
+
+  <!-- 共享页 -->
+  <section id="tab-shared" class="tab">
+    <h2>多台虚拟机共用的物理帧（KSM 合并）</h2>
+    <table id="shared-table">
+      <thead><tr><th>物理帧</th><th>引用数</th><th>内容哈希</th><th>共享属主</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- 空闲抽样 -->
+  <section id="tab-idle" class="tab">
+    <h2>空闲估计（基于真实访问位抽样，不信自报数）</h2>
+    <table id="idle-table">
+      <thead><tr><th>VM</th><th>已抽样页</th><th>抽样冷页</th><th>客户机自报空闲</th>
+      <th>自报在用但实测冷</th><th>平均空闲分</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- 大页决策 -->
+  <section id="tab-huge" class="tab">
+    <h2>大页拆分 / 保留依据（需求6）</h2>
+    <table id="split-table">
+      <thead><tr><th>tick</th><th>VM</th><th>大页ID</th><th>基址</th><th>决策</th>
+      <th>可共享份数</th><th>热度</th><th>依据</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h2>当前大页组</h2>
+    <table id="huge-table">
+      <thead><tr><th>ID</th><th>VM</th><th>基址</th><th>大小</th><th>状态</th><th>拆分tick</th><th>原因</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- 准入 -->
+  <section id="tab-admit" class="tab">
+    <h2>新开虚拟机准入判断（需求7）</h2>
+    <div class="admit-form">
+      <label>档位
+        <select id="admit-tier">
+          <option value="heavy-render">heavy-render (1024页/4vCPU)</option>
+          <option value="compositor">compositor (512页/2vCPU)</option>
+          <option value="light-aux">light-aux (256页/1vCPU)</option>
+        </select>
+      </label>
+      <button id="btn-admit">评估能否放下</button>
+    </div>
+    <pre id="admit-result" class="result"></pre>
+  </section>
+
+  <!-- 日志 -->
+  <section id="tab-logs" class="tab">
+    <h2>宿主机决策与告警</h2>
+    <div id="log-list" class="logs"></div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

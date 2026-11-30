@@ -1,0 +1,62 @@
+:root {
+  --bg: #0f1419; --panel: #1a212b; --panel2: #222c38; --line: #2e3a48;
+  --text: #d7e0ea; --muted: #8595a5; --accent: #4ea1ff; --green: #3fb97a;
+  --orange: #e8963e; --purple: #a87bff; --red: #ef5f6b; --blue: #56b6e8; --yellow:#e8d23e;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",monospace; }
+header { display:flex; align-items:center; justify-content:space-between;
+  padding:14px 22px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; gap:10px; }
+h1 { font-size:18px; margin:0; }
+h2 { font-size:15px; margin:22px 0 10px; color:var(--accent); }
+.controls { display:flex; align-items:center; gap:12px; }
+button, select { background:var(--panel2); color:var(--text); border:1px solid var(--line);
+  border-radius:6px; padding:6px 12px; cursor:pointer; font-size:13px; }
+button:hover { border-color:var(--accent); }
+.badge { padding:4px 10px; border-radius:12px; background:var(--green); color:#06130c; font-weight:bold; }
+.badge.baseline { background:var(--orange); }
+.tabs { display:flex; gap:4px; padding:0 18px; background:var(--panel); border-bottom:1px solid var(--line); }
+.tabs button { border:none; background:transparent; border-radius:0; padding:12px 16px; color:var(--muted); }
+.tabs button.active { color:var(--text); border-bottom:2px solid var(--accent); }
+main { padding:18px 22px; }
+.tab { display:none; } .tab.active { display:block; }
+.hidden { display:none; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
+.card .k { color:var(--muted); font-size:12px; }
+.card .v { font-size:24px; font-weight:bold; margin-top:4px; }
+.card .sub { color:var(--muted); font-size:12px; margin-top:2px; }
+table { width:100%; border-collapse:collapse; background:var(--panel); border-radius:8px; overflow:hidden; }
+th,td { padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); font-size:13px; }
+th { color:var(--muted); font-weight:600; background:var(--panel2); }
+tr:hover td { background:var(--panel2); }
+.frame-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(14px,1fr)); gap:2px; margin-top:10px; }
+.frame-grid .cell { height:14px; border-radius:2px; }
+.cell.free { background:#26303c; }
+.cell.busy { background:var(--blue); }
+.cell.shared { background:var(--green); }
+.cell.wb { background:var(--yellow); }
+.pte-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(20px,1fr)); gap:3px; margin-top:10px; }
+.pte { height:20px; border-radius:3px; display:flex; align-items:center; justify-content:center;
+  font-size:9px; color:#0a0e13; cursor:pointer; }
+.pte.present { background:var(--blue); }
+.pte.shared { background:var(--green); }
+.pte.swapped { background:var(--orange); }
+.pte.balloon { background:var(--purple); }
+.pte.guest-swap { background:var(--red); }
+.pte.alloc, .pte.free { background:#33404f; color:var(--muted); }
+.legend { display:flex; gap:16px; margin:8px 0; color:var(--muted); font-size:12px; }
+.legend i { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+.sw.free { background:#26303c; } .sw.busy { background:var(--blue); }
+.sw.shared { background:var(--green); } .sw.wb { background:var(--yellow); }
+.logs { max-height:60vh; overflow:auto; background:var(--panel); border-radius:8px; padding:8px; }
+.log-line { padding:5px 8px; border-bottom:1px solid var(--line); font-size:12px; }
+.log-line.warn { color:var(--orange); } .log-line.decision { color:var(--green); }
+.log-line .t { color:var(--muted); margin-right:8px; }
+.admit-form { display:flex; gap:12px; align-items:end; margin:12px 0; }
+.result { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px;
+  white-space:pre-wrap; min-height:120px; }
+.detail { margin-top:24px; }
+.hint { color:var(--muted); font-size:12px; }
+.ok { color:var(--green); } .no { color:var(--red); }
